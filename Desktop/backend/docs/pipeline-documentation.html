@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Alert Processing Pipeline - Complete Documentation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            border-radius: 20px;
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px;
+            background: linear-gradient(45deg, #2c3e50, #3498db);
+            color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .overview {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border-left: 5px solid #3498db;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .overview h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 2.2em;
+        }
+
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .overview-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border-top: 4px solid;
+        }
+
+        .overview-card:nth-child(1) { border-top-color: #e74c3c; }
+        .overview-card:nth-child(2) { border-top-color: #f39c12; }
+        .overview-card:nth-child(3) { border-top-color: #27ae60; }
+        .overview-card:nth-child(4) { border-top-color: #9b59b6; }
+
+        .overview-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .overview-card h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .overview-card .metric {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #3498db;
+            margin-bottom: 10px;
+        }
+
+        .pipeline-flow {
+            margin: 40px 0;
+        }
+
+        .pipeline-flow h2 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 40px;
+            font-size: 2.5em;
+        }
+
+        .flow-diagram {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .step {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            position: relative;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .step:hover {
+            transform: translateX(10px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .deprecated-step {
+            background: linear-gradient(135deg, #fee 0%, #fdd 100%);
+            border: 2px solid #e74c3c;
+            position: relative;
+        }
+
+        .deprecated-step::before {
+            content: "⚠️ DEPRECATED";
+            position: absolute;
+            top: -10px;
+            right: 20px;
+            background: #e74c3c;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            font-weight: bold;
+            z-index: 10;
+        }
+
+        .deprecated-step:hover {
+            transform: translateX(5px);
+            box-shadow: 0 15px 40px rgba(231, 76, 60, 0.3);
+        }
+
+        .deprecated-notice {
+            background-color: #fee !important;
+            border: 2px solid #e74c3c !important;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .deprecated-notice h3 {
+            color: #e74c3c;
+            margin-top: 0;
+        }
+
+        .step-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .step-number {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2em;
+            margin-right: 20px;
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+
+        .step-title {
+            font-size: 1.8em;
+            color: #2c3e50;
+            font-weight: bold;
+        }
+
+        .step-description {
+            color: #7f8c8d;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+
+        .step-details {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #3498db;
+        }
+
+        .step.active .step-details {
+            display: block;
+        }
+
+        .step-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .action-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 3px solid #27ae60;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .action-item strong {
+            color: #27ae60;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .branching-logic {
+            margin: 50px 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px;
+            border-radius: 20px;
+            color: white;
+        }
+
+        .branching-logic h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .branch-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .branch {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 25px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .branch h3 {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            color: #fff;
+        }
+
+        .branch-trigger {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .branch-trigger strong {
+            color: #ffd700;
+        }
+
+        .field-extraction {
+            margin: 40px 0;
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+        }
+
+        .field-extraction h2 {
+            color: #2c3e50;
+            margin-bottom: 25px;
+            font-size: 2.2em;
+        }
+
+        .fields-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .field-category {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border-top: 4px solid;
+        }
+
+        .field-category:nth-child(1) { border-top-color: #e74c3c; }
+        .field-category:nth-child(2) { border-top-color: #f39c12; }
+        .field-category:nth-child(3) { border-top-color: #27ae60; }
+        .field-category:nth-child(4) { border-top-color: #9b59b6; }
+        .field-category:nth-child(5) { border-top-color: #3498db; }
+
+        .field-category h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .field-list {
+            list-style: none;
+        }
+
+        .field-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+            color: #555;
+        }
+
+        .field-list li:last-child {
+            border-bottom: none;
+        }
+
+        .field-list li::before {
+            content: "▶";
+            color: #3498db;
+            margin-right: 10px;
+            font-size: 0.8em;
+        }
+
+        .ml-services {
+            margin: 40px 0;
+            background: linear-gradient(135deg, #ff7e5f 0%, #feb47b 100%);
+            padding: 40px;
+            border-radius: 20px;
+            color: white;
+        }
+
+        .ml-services h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .ml-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .ml-service {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 25px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+        }
+
+        .ml-service h3 {
+            font-size: 1.4em;
+            margin-bottom: 15px;
+        }
+
+        .ml-service .icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .error-handling {
+            background: #fee;
+            border-left: 5px solid #e74c3c;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 30px 0;
+        }
+
+        .error-handling h2 {
+            color: #c0392b;
+            margin-bottom: 20px;
+        }
+
+        .monitoring {
+            background: linear-gradient(135deg, #56ab2f 0%, #a8e6cf 100%);
+            padding: 30px;
+            border-radius: 15px;
+            margin: 40px 0;
+            color: white;
+        }
+
+        .monitoring h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 2.2em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .monitoring-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .monitoring-feature {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .toggle-btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9em;
+            margin-top: 10px;
+            transition: background 0.3s ease;
+        }
+
+        .toggle-btn:hover {
+            background: #2980b9;
+        }
+
+        .code-example {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+
+        .timeline {
+            position: relative;
+            margin: 40px 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 25px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #3498db;
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 30px;
+            padding-left: 60px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 19px;
+            top: 20px;
+            width: 12px;
+            height: 12px;
+            background: #3498db;
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 0 0 3px #3498db;
+        }
+
+        .data-flow {
+            margin: 40px 0;
+            text-align: center;
+        }
+
+        .data-flow h2 {
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 2.2em;
+        }
+
+        .flow-arrows {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .flow-box {
+            background: #3498db;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            min-width: 150px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .arrow {
+            font-size: 2em;
+            color: #3498db;
+            margin: 0 10px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                padding: 15px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .overview-grid,
+            .fields-grid,
+            .ml-grid,
+            .branch-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .flow-arrows {
+                flex-direction: column;
+            }
+            
+            .arrow {
+                transform: rotate(90deg);
+                margin: 10px 0;
+            }
+        }
+
+        .print-styles {
+            display: none;
+        }
+
+        @media print {
+            .print-styles {
+                display: block;
+            }
+            
+            body {
+                background: white;
+                font-size: 12px;
+            }
+            
+            .container {
+                box-shadow: none;
+                margin: 0;
+                padding: 20px;
+            }
+            
+            .step:hover {
+                transform: none;
+            }
+            
+            .step-details {
+                display: block !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header Section -->
+        <div class="header">
+            <h1>🔒 Security Alert Processing Pipeline</h1>
+            <div class="subtitle">Enhanced 8-Step ML-Driven Cybersecurity Alert Analysis System</div>
+            <div style="margin-top: 15px; padding: 10px; background: rgba(255, 255, 255, 0.1); border-radius: 10px; font-size: 0.9em;">
+                <strong>Version:</strong> Enhanced v5.2 | <strong>Last Updated:</strong> January 2025 | 
+                <strong>Key Features:</strong> Verdict Normalization • Edge Case Handling • Deprecated Step 8 Prevention
+            </div>
+            <div style="margin-top: 20px;">
+                <span style="background: rgba(255,255,255,0.2); padding: 10px 20px; border-radius: 25px; margin: 5px;">
+                    TypeScript/Node.js Backend
+                </span>
+                <span style="background: rgba(255,255,255,0.2); padding: 10px 20px; border-radius: 25px; margin: 5px;">
+                    ClickHouse Database
+                </span>
+                <span style="background: rgba(255,255,255,0.2); padding: 10px 20px; border-radius: 25px; margin: 5px;">
+                    OCSF v5 Schema
+                </span>
+            </div>
+        </div>
+
+        <!-- Overview Section -->
+        <div class="overview">
+            <h2>🎯 Pipeline Overview</h2>
+            <p style="font-size: 1.1em; margin-bottom: 25px;">
+                The Security Alert Processing Pipeline is a sophisticated 8-step system that transforms raw security alerts 
+                into actionable intelligence through ML-powered analysis, risk-based branching logic, and comprehensive 
+                field extraction following the OCSF (Open Cybersecurity Schema Framework) v5 standard.
+            </p>
+            
+            <div class="overview-grid">
+                <div class="overview-card">
+                    <div class="metric">8</div>
+                    <h3>Processing Steps</h3>
+                    <p>Comprehensive multi-stage pipeline with advanced branching logic</p>
+                </div>
+                <div class="overview-card">
+                    <div class="metric">30+</div>
+                    <h3>Enhanced Fields</h3>
+                    <p>Device, agent, remediation, interface, and location data extraction</p>
+                </div>
+                <div class="overview-card">
+                    <div class="metric">4</div>
+                    <h3>ML Services</h3>
+                    <p>Triage, Supervisor, Investigation, and Summary generation</p>
+                </div>
+                <div class="overview-card">
+                    <div class="metric">3</div>
+                    <h3>Flow Branches</h3>
+                    <p>Standard, Supervisor, and Edge Case handling paths</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Flow Visualization -->
+        <div class="data-flow">
+            <h2>📊 Data Flow Architecture</h2>
+            <div class="flow-arrows">
+                <div class="flow-box">Raw Alert</div>
+                <div class="arrow">→</div>
+                <div class="flow-box">OCSF Normalization</div>
+                <div class="arrow">→</div>
+                <div class="flow-box">Field Extraction</div>
+                <div class="arrow">→</div>
+                <div class="flow-box">ML Analysis</div>
+                <div class="arrow">→</div>
+                <div class="flow-box">Risk Assessment</div>
+            </div>
+        </div>
+
+        <!-- Pipeline Steps -->
+        <div class="pipeline-flow">
+            <h2>🔄 Pipeline Processing Steps</h2>
+            
+            <div class="flow-diagram">
+                <!-- Step 1 -->
+                <div class="step" onclick="toggleStep(this)">
+                    <div class="step-header">
+                        <div class="step-number">1</div>
+                        <div class="step-title">Raw Alert Ingestion</div>
+                    </div>
+                    <div class="step-description">
+                        Store raw alert data as-is before any processing begins
+                    </div>
+                    <button class="toggle-btn">Show Details</button>
+                    <div class="step-details">
+                        <div class="step-actions">
+                            <div class="action-item">
+                                <strong>Storage:</strong>
+                                Insert into ClickHouse `alerts_raw` table for audit trail
+                            </div>
+                            <div class="action-item">
+                                <strong>Error Handling:</strong>
+                                Non-fatal operation - pipeline continues even if storage fails
+                            </div>
+                            <div class="action-item">
+                                <strong>Purpose:</strong>
+                                Preserve original data integrity before transformation
+                            </div>
+                        </div>
+                        <div class="code-example">
+console.log('[PIPELINE] Step 1: Ingest raw → alerts_raw: begin');
+await insertAlertsRaw(raw || { id });
+console.log('[PIPELINE] Step 1: Ingest raw → alerts_raw: ok');
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="step" onclick="toggleStep(this)">
+                    <div class="step-header">
+                        <div class="step-number">2</div>
+                        <div class="step-title">OCSF Normalization & Field Extraction</div>
+                    </div>
+                    <div class="step-description">
+                        Transform raw alerts into OCSF v5 format and extract 30+ enhanced fields
+                    </div>
+                    <button class="toggle-btn">Show Details</button>
+                    <div class="step-details">
+                        <div class="step-actions">
+                            <div class="action-item">
+                                <strong>Normalization:</strong>
+                                Convert raw alert using normalizeHybrid() to OCSF standard
+                            </div>
+                            <div class="action-item">
+                                <strong>Field Extraction:</strong>
+                                Extract device, agent, file, network, and remediation fields
+                            </div>
+                            <div class="action-item">
+                                <strong>Persistence:</strong>
+                                Insert normalized data into `soc.edr_alerts_ocsf` table
+                            </div>
+                            <div class="action-item">
+                                <strong>Caching:</strong>
+                                Save normalized result for deduplication
+                            </div>
+                        </div>
+                        <div class="code-example">
+const normalized = normalizeHybrid(raw, { logUnmappedFields: false }, sourceType);
+const extractedFields = extractFields(raw, normalized, alphaId, { sourceType });
+const row = fieldsToClickHouseRow(extractedFields, normalized);
+await clickhouse.insertNormalized([row]);
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="step" onclick="toggleStep(this)">
+                    <div class="step-header">
+                        <div class="step-number">3</div>
+                        <div class="step-title">Triage Payload Building</div>
+                    </div>
+                    <div class="step-description">
+                        Construct comprehensive payload with OCSF structure and enhanced v5 fields
+                    </div>
+                    <button class="toggle-btn">Show Details</button>
+                    <div class="step-details">
+                        <div class="step-actions">
+                            <div class="action-item">
+                                <strong>Data Source:</strong>
+                                Prefer ClickHouse row data, fallback to extracted fields
+                            </div>
+                            <div class="action-item">
+                                <strong>OCSF Mapping:</strong>
+                                Use mapRowToOCSF() to reconstruct nested structure
+                            </div>
+                            <div class="action-item">
+                                <strong>Enhanced Fields:</strong>
+                                Include 30+ v5 schema fields for ML consumption
+                            </div>
+                            <div class="action-item">
+                                <strong>Format:</strong>
+                                Multipart/form-data with JSON file + scalar fields
+                            </div>
+                        </div>
+                        <div class="code-example">
+// Try to get latest data from ClickHouse
+const rows = await chQuery.querySQL(`SELECT * FROM soc.edr_alerts_ocsf WHERE alpha_id = '${alphaId}'`);
+if (rows && rows[0]) {
+    const mapped = mapRowToOCSF(rows[0]);
+    nestedForTriage = mapped;
+}
+
+// Build enhanced payload with 30+ fields
+const triagePayload = {
+    triage_file_content: nestedForTriage,
+    device_hostname, device_os_type, agent_state,
+    file_reputation_score, remediation_desc, ...
+};
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 4 -->
+                <div class="step" onclick="toggleStep(this)">
+                    <div class="step-header">
+                        <div class="step-number">4</div>
+                        <div class="step-title">ML Triage Analysis</div>
+                    </div>
+                    <div class="step-description">
+                        Submit payload to ML triage service for risk scoring and verdict prediction
+                    </div>
+                    <button class="toggle-btn">Show Details</button>
+                    <div class="step-details">
+                        <div class="step-actions">
+                            <div class="action-item">
+                                <strong>ML Service:</strong>
+                                POST multipart/form-data to TRIAGE_URL endpoint
+                            </div>
+                            <div class="action-item">
+                                <strong>Response Parsing:</strong>
+                                Extract risk_score (0-100) and predicted_verdict
+                            </div>
+                            <div class="action-item">
+                                <strong>Persistence:</strong>
+                                Save triage results to wide table for analytics
+                            </div>
+                            <div class="action-item">
+                                <strong>Timeout:</strong>
+                                Configurable timeout (default 5000ms) with error handling
+                            </div>
+                        </div>
+                        <div class="code-example">
+triageResp = await submitFormData(triageUrl, triageFormData, Number(process.env.TRIAGE_TIMEOUT_MS || 5000));
+
+const triageScore = Number(triageResp?.prediction?.risk_score ?? 0);
+const triageVerdict = String(triageResp?.verdict ?? '').toLowerCase();
+
+await insertTriageWide([{
+    alpha_id: String(triagePayload.alpha_id || ''),
+    rule_confidence: triageScore,
+    rule_verdict: triageVerdict,
+    rule_meta: JSON.stringify(triageResp || {})
+}]);
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 5 -->
+                <div class="step" onclick="toggleStep(this)">
+                    <div class="step-header">
+                        <div class="step-number">5</div>
+                        <div class="step-title">Knowledge Graph Creation</div>
+                    </div>
+                    <div class="step-description">
+                        Generate knowledge graph from OCSF data (fire-and-forget operation)
+                    </div>
+                    <button class="toggle-btn">Show Details</button>
+                    <div class="step-details">
+                        <div class="step-actions">
+                            <div class="action-item">
+                                <strong>Graph Service:</strong>
+                                POST to CREATE_GRAPH_URL with same payload as triage
+                            </div>
+                            <div class="action-item">
+                                <strong>Non-blocking:</strong>
+                                Fire-and-forget operation that doesn't block pipeline
+                            </div>
+                            <div class="action-item">
+                                <strong>Timeout:</strong>
+                                Extended timeout (36000ms) for graph processing
+                            </div>
+                            <div class="action-item">
+                                <strong>Purpose:</strong>
+                                Build entity relationships for threat intelligence
+                            </div>
+                        </div>
+                        <div class="code-example">
+if (cgUrl) {
+    console.log('[PIPELINE] Step 5: CREATE-GRAPH POST (fire-and-forget)', cgUrl);
+    const fd = await buildGraphFormDataFromTriage(triagePayload);
+    submitFormData(cgUrl, fd, Number(process.env.CREATE_GRAPH_TIMEOUT_MS || 36000))
+        .catch(() => {}); // Non-blocking
+}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 6 -->
+                <div class="step" onclick="toggleStep(this)">
+                    <div class="step-header">
+                        <div class="step-number">6</div>
+                        <div class="step-title">Risk-Based Branching Logic</div>
+                    </div>
+                    <div class="step-description">
+                        Route alerts through different processing paths based on risk-verdict analysis
+                    </div>
+                    <button class="toggle-btn">Show Details</button>
+                    <div class="step-details">
+                        <div class="step-actions">
+                            <div class="action-item">
+                                <strong>Risk Classification:</strong>
+                                High Risk (80-100) vs Low Risk (0-79) scoring
+                            </div>
+                            <div class="action-item">
+                                <strong>Verdict Normalization:</strong>
+                                Handle empty/invalid verdicts with score-based defaults
+                            </div>
+                            <div class="action-item">
+                                <strong>Branch Decision:</strong>
+                                Route to Branch A (standard) or Branch B (supervisor)
+                            </div>
+                            <div class="action-item">
+                                <strong>Edge Cases:</strong>
+                                Fallback handling for unmatched conditions
+                            </div>
+                        </div>
+                        <div class="code-example">
+const isHigh = triageScore >= 80 && triageScore <= 100;
+const isLow = triageScore >= 0 && triageScore <= 79;
+
+// Normalize empty/invalid verdicts
+let normalizedVerdict = triageVerdict;
+if (!normalizedVerdict || (normalizedVerdict !== 'true_positive' && normalizedVerdict !== 'false_positive')) {
+    normalizedVerdict = isHigh ? 'true_positive' : 'false_positive';
+}
+
+// Branch routing logic
+if ((isHigh && normalizedVerdict === 'false_positive') || (isLow && normalizedVerdict === 'true_positive')) {
+    // Branch B: Supervisor flow
+} else if ((isHigh && normalizedVerdict === 'true_positive') || (isLow && normalizedVerdict === 'false_positive')) {
+    // Branch A: Standard flow
+} else {
+    // Edge case handling
+}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 7 -->
+                <div class="step" onclick="toggleStep(this)">
+                    <div class="step-header">
+                        <div class="step-number">7</div>
+                        <div class="step-title">Supervisor Analysis (Branch B Only)</div>
+                    </div>
+                    <div class="step-description">
+                        Re-evaluate suspicious alerts through supervisor ML service
+                    </div>
+                    <button class="toggle-btn">Show Details</button>
+                    <div class="step-details">
+                        <div class="step-actions">
+                            <div class="action-item">
+                                <strong>Trigger Conditions:</strong>
+                                High risk + false positive OR Low risk + true positive
+                            </div>
+                            <div class="action-item">
+                                <strong>Supervisor Call:</strong>
+                                POST alert_id and alpha_id to SUPERVISOR_URL
+                            </div>
+                            <div class="action-item">
+                                <strong>Response Processing:</strong>
+                                Extract final verdict and confidence from supervisor
+                            </div>
+                            <div class="action-item">
+                                <strong>Data Updates:</strong>
+                                Update ClickHouse with supervisor results + re-run graph
+                            </div>
+                        </div>
+                        <div class="code-example">
+if ((isHigh && normalizedVerdict === 'false_positive') || (isLow && normalizedVerdict === 'true_positive')) {
+    // Call supervisor
+    const supFd = new FormData();
+    supFd.append('alert_id', String(triagePayload.id));
+    supFd.append('alpha_id', String(triagePayload.alpha_id));
+    
+    supervisorResp = await submitFormData(supervisorUrl, supFd, 20000);
+    
+    // Extract supervisor data from nested prediction object
+    const supervisorVerdict = supervisorResp?.prediction?.predicted_verdict || '';
+    const supervisorConfidence = supervisorResp?.prediction?.confidence ?? 0;
+    const supervisorScore = supervisorResp?.prediction?.consolidated_score ?? supervisorConfidence;
+    
+    // Save to wide table
+    await insertTriageWide([{
+        supervisor_meta: JSON.stringify(supervisorResp),
+        supervisor_score: Number(supervisorScore),
+        supervisor_verdict: String(supervisorVerdict).toLowerCase()
+    }]);
+    
+    // Update ClickHouse with supervisor results
+    const finalVerdict = String(supervisorVerdict).toLowerCase();
+    const finalConf = Number(supervisorConfidence);
+    
+    await chQuery2.querySQL(`ALTER TABLE soc.edr_alerts_ocsf UPDATE 
+        analyst_verdict='${finalVerdict}', 
+        confidence_level=${Math.round(finalConf)} 
+        WHERE alpha_id='${alphaId}'`);
+}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 8 - DEPRECATED WARNING -->
+                <div class="step deprecated-step" onclick="toggleStep(this)">
+                    <div class="step-header">
+                        <div class="step-number">8</div>
+                        <div class="step-title">⚠️ DEPRECATED: Legacy Step 8 (Should Not Execute)</div>
+                    </div>
+                    <div class="step-description">
+                        <strong style="color: #e74c3c;">⚠️ WARNING:</strong> This step should not execute in normal operation. All flows are now handled by Branch A, Branch B, or Edge Case logic.
+                    </div>
+                    <button class="toggle-btn">Show Details</button>
+                    <div class="step-details">
+                        <div class="deprecated-notice" style="background-color: #fee; border: 2px solid #e74c3c; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                            <h3 style="color: #e74c3c; margin-top: 0;">🚨 DEPRECATED FUNCTIONALITY</h3>
+                            <p><strong>This step is deprecated and should not be reached.</strong></p>
+                            <p>If you see logs indicating "Reached deprecated Step 8", there is a serious flow issue that needs investigation.</p>
+                            <p><strong>All processing should be handled by:</strong></p>
+                            <ul style="margin: 10px 0; padding-left: 20px;">
+                                <li><strong>Branch A:</strong> Standard flow for risk-verdict alignment</li>
+                                <li><strong>Branch B:</strong> Supervisor flow for risk-verdict mismatches</li>
+                                <li><strong>Edge Case:</strong> Fallback for unmatched conditions</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="step-actions">
+                            <div class="action-item">
+                                <strong>Emergency Fallback:</strong>
+                                If reached, executes emergency persistence and exits
+                            </div>
+                            <div class="action-item">
+                                <strong>Error Logging:</strong>
+                                Extensive debugging information is logged for troubleshooting
+                            </div>
+                            <div class="action-item">
+                                <strong>Investigation Required:</strong>
+                                Indicates branching logic bug that needs immediate attention
+                            </div>
+                        </div>
+                        
+                        <div class="code-example">
+// 8) DEPRECATED Step 8 - This should not be reached in normal operation
+console.log('[PIPELINE] ERROR: Reached deprecated Step 8 - This indicates a serious flow issue!');
+console.log('[PIPELINE] DEBUG: Flow analysis', { 
+    triageScore, 
+    originalVerdict: triageVerdict, 
+    isHigh, 
+    isLow,
+    branchACondition: `(${isHigh} && normalizedVerdict === 'true_positive') || (${isLow} && normalizedVerdict === 'false_positive')`,
+    branchBCondition: `(${isHigh} && normalizedVerdict === 'false_positive') || (${isLow} && normalizedVerdict === 'true_positive')`,
+    edgeCaseCondition: 'Neither Branch A nor Branch B matched'
+});
+
+// Emergency fallback - just persist what we have and exit
+try {
+    const emergencyVerdict = normalizedVerdict || (confidence >= 50 ? 'true_positive' : 'false_positive');
+    console.log('[PIPELINE] EMERGENCY: Using emergency fallback logic', { emergencyVerdict, confidence });
+    await insertTriageWide([{
+        alpha_id: String(triagePayload.alpha_id || ''),
+        alert_id: String(triagePayload.id || ''),
+        edr_verdict: emergencyVerdict || '',
+        edr_score: Number.isFinite(confidence) ? Math.round(confidence) : 0
+    }]);
+    console.log('[PIPELINE] EMERGENCY: Persisted emergency fallback → wide');
+} catch (e) { 
+    console.error('[PIPELINE] EMERGENCY: Failed to persist emergency fallback:', e); 
+}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Branching Logic -->
+        <div class="branching-logic">
+            <h2>🌿 Advanced Branching Logic</h2>
+            <p style="text-align: center; margin-bottom: 30px; font-size: 1.1em;">
+                The pipeline uses sophisticated risk-verdict analysis with intelligent verdict normalization to route alerts through appropriate processing paths
+            </p>
+            
+            <!-- Verdict Normalization Feature -->
+            <div class="verdict-normalization" style="background: rgba(255, 255, 255, 0.15); padding: 20px; border-radius: 15px; margin-bottom: 30px; border: 1px solid rgba(255, 255, 255, 0.3);">
+                <h3 style="color: #fff; margin-bottom: 15px;">🎯 Smart Verdict Normalization</h3>
+                <p style="margin-bottom: 15px; opacity: 0.9;">
+                    <strong>Problem:</strong> Empty or invalid triage verdicts can cause pipeline fallthrough to deprecated Step 8
+                </p>
+                <p style="margin-bottom: 15px; opacity: 0.9;">
+                    <strong>Solution:</strong> Score-based heuristics automatically normalize empty verdicts:
+                </p>
+                <ul style="margin: 10px 0; padding-left: 20px; opacity: 0.9;">
+                    <li><strong>High Risk (80-100)</strong> → Default to <code>true_positive</code></li>
+                    <li><strong>Low Risk (0-79)</strong> → Default to <code>false_positive</code></li>
+                    <li><strong>Result:</strong> Prevents branch condition mismatches</li>
+                </ul>
+                <div style="background: rgba(255, 255, 255, 0.1); padding: 10px; border-radius: 8px; margin-top: 10px;">
+                    <code style="color: #fff; font-size: 0.9em;">
+                        if (!normalizedVerdict || (normalizedVerdict !== 'true_positive' && normalizedVerdict !== 'false_positive')) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;normalizedVerdict = isHigh ? 'true_positive' : 'false_positive';<br>
+                        }
+                    </code>
+                </div>
+            </div>
+            
+            <div class="branch-container">
+                <div class="branch">
+                    <h3>🟢 Branch A: Standard Flow</h3>
+                    <div class="branch-trigger">
+                        <strong>Triggers:</strong><br>
+                        • High Risk (80-100) + True Positive<br>
+                        • Low Risk (0-79) + False Positive
+                    </div>
+                    <p><strong>Actions:</strong></p>
+                    <ul style="margin: 15px 0; padding-left: 20px;">
+                        <li>Generate summary report</li>
+                        <li>Update ClickHouse with triage results</li>
+                        <li><strong>END</strong> - No further processing</li>
+                    </ul>
+                    <p style="margin-top: 15px; opacity: 0.9;">
+                        <em>This path handles alerts where risk and verdict align as expected</em>
+                    </p>
+                </div>
+
+                <div class="branch">
+                    <h3>🔴 Branch B: Supervisor Flow</h3>
+                    <div class="branch-trigger">
+                        <strong>Triggers:</strong><br>
+                        • High Risk (80-100) + False Positive<br>
+                        • Low Risk (0-79) + True Positive
+                    </div>
+                    <p><strong>Actions:</strong></p>
+                    <ul style="margin: 15px 0; padding-left: 20px;">
+                        <li>Call Supervisor ML service</li>
+                        <li>Re-run knowledge graph creation</li>
+                        <li>Route to Step 8.1 or 8.2 based on confidence</li>
+                        <li>Optional investigation for low confidence</li>
+                    </ul>
+                    <p style="margin-top: 15px; opacity: 0.9;">
+                        <em>This path handles suspicious mismatches requiring human oversight</em>
+                    </p>
+                </div>
+
+                <div class="branch">
+                    <h3>⚠️ Edge Case Fallback</h3>
+                    <div class="branch-trigger">
+                        <strong>Triggers:</strong><br>
+                        • Neither Branch A nor B conditions met<br>
+                        • Invalid score/verdict combinations
+                    </div>
+                    <p><strong>Actions:</strong></p>
+                    <ul style="margin: 15px 0; padding-left: 20px;">
+                        <li>Log edge case details</li>
+                        <li>Apply Branch A behavior (summary only)</li>
+                        <li>Persist results with edge case flag</li>
+                        <li>Alert administrators if needed</li>
+                    </ul>
+                    <p style="margin-top: 15px; opacity: 0.9;">
+                        <em>Robust fallback ensures no alerts are lost</em>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Field Extraction -->
+        <div class="field-extraction">
+            <h2>📋 Enhanced Field Extraction (30+ Fields)</h2>
+            <p style="margin-bottom: 25px; font-size: 1.1em;">
+                The pipeline extracts comprehensive metadata following OCSF v5 schema standards for maximum ML model effectiveness
+            </p>
+            
+            <div class="fields-grid">
+                <div class="field-category">
+                    <h3>🖥️ Device Information (11 fields)</h3>
+                    <ul class="field-list">
+                        <li>device_hostname</li>
+                        <li>device_os_type</li>
+                        <li>device_os_name</li>
+                        <li>device_os_build</li>
+                        <li>device_type</li>
+                        <li>device_ipv4_addresses</li>
+                        <li>device_network_status</li>
+                        <li>device_interface_names</li>
+                        <li>device_interface_ips</li>
+                        <li>device_interface_macs</li>
+                        <li>device_group_names</li>
+                    </ul>
+                </div>
+
+                <div class="field-category">
+                    <h3>🛡️ Agent & Detection (6 fields)</h3>
+                    <ul class="field-list">
+                        <li>agent_state</li>
+                        <li>agent_is_active</li>
+                        <li>confidence_level</li>
+                        <li>classification</li>
+                        <li>detection_type</li>
+                        <li>analyst_verdict</li>
+                    </ul>
+                </div>
+
+                <div class="field-category">
+                    <h3>🔧 Remediation (5 fields)</h3>
+                    <ul class="field-list">
+                        <li>remediation_uid</li>
+                        <li>remediation_desc</li>
+                        <li>remediation_result</li>
+                        <li>remediation_start_time</li>
+                        <li>remediation_end_time</li>
+                    </ul>
+                </div>
+
+                <div class="field-category">
+                    <h3>📁 File & Threat (4 fields)</h3>
+                    <ul class="field-list">
+                        <li>file_reputation_score</li>
+                        <li>file_extension_type</li>
+                        <li>file_size</li>
+                        <li>threat_name</li>
+                    </ul>
+                </div>
+
+                <div class="field-category">
+                    <h3>📍 Location & Context (4 fields)</h3>
+                    <ul class="field-list">
+                        <li>device_location_uid</li>
+                        <li>device_location_desc</li>
+                        <li>source_vendor</li>
+                        <li>source_product</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- ML Services -->
+        <div class="ml-services">
+            <h2>🤖 Machine Learning Services Integration</h2>
+            <p style="text-align: center; margin-bottom: 30px; font-size: 1.1em;">
+                Four specialized ML services provide comprehensive threat analysis and human-readable insights
+            </p>
+            
+            <div class="ml-grid">
+                <div class="ml-service">
+                    <div class="icon">🎯</div>
+                    <h3>Triage Service</h3>
+                    <p><strong>Purpose:</strong> Primary risk scoring and verdict prediction</p>
+                    <p><strong>Input:</strong> OCSF JSON + 30+ scalar fields</p>
+                    <p><strong>Output:</strong> Risk score (0-100) + predicted verdict</p>
+                    <p><strong>Timeout:</strong> 5000ms</p>
+                </div>
+
+                <div class="ml-service">
+                    <div class="icon">👨‍💼</div>
+                    <h3>Supervisor Service</h3>
+                    <p><strong>Purpose:</strong> Re-evaluate suspicious risk-verdict mismatches</p>
+                    <p><strong>Input:</strong> Alert ID + Alpha ID</p>
+                    <p><strong>Output:</strong> Nested prediction object with predicted_verdict, confidence, consolidated_score, and probabilities</p>
+                    <p><strong>Timeout:</strong> 20000ms</p>
+                    <p><strong>Response Format:</strong></p>
+                    <div style="background: rgba(255,255,255,0.1); padding: 10px; border-radius: 5px; font-size: 0.8em; margin-top: 5px;">
+                        <code>
+                        {<br>
+                        &nbsp;&nbsp;"prediction": {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;"predicted_verdict": "True Positive",<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;"confidence": 0.84,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;"consolidated_score": 84<br>
+                        &nbsp;&nbsp;}<br>
+                        }
+                        </code>
+                    </div>
+                </div>
+
+                <div class="ml-service">
+                    <div class="icon">🔍</div>
+                    <h3>Investigation Service</h3>
+                    <p><strong>Purpose:</strong> Deep analysis for low-confidence true positives</p>
+                    <p><strong>Input:</strong> Alert ID (REST endpoint)</p>
+                    <p><strong>Output:</strong> Detailed investigation report</p>
+                    <p><strong>Timeout:</strong> 180000ms</p>
+                </div>
+
+                <div class="ml-service">
+                    <div class="icon">📝</div>
+                    <h3>Summary Service</h3>
+                    <p><strong>Purpose:</strong> Generate human-readable alert summaries</p>
+                    <p><strong>Input:</strong> OCSF JSON structure</p>
+                    <p><strong>Output:</strong> Executive summary report</p>
+                    <p><strong>Timeout:</strong> 20000ms</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Error Handling -->
+        <div class="error-handling">
+            <h2>🚨 Error Handling & Resilience</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-top: 20px;">
+                <div>
+                    <h3>Non-Fatal Failures</h3>
+                    <ul style="margin: 10px 0; padding-left: 20px;">
+                        <li>Raw alert storage failures</li>
+                        <li>Normalization cache failures</li>
+                        <li>Knowledge graph creation errors</li>
+                        <li>Summary generation timeouts</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Fallback Mechanisms</h3>
+                    <ul style="margin: 10px 0; padding-left: 20px;">
+                        <li>ClickHouse → extracted fields → normalized data</li>
+                        <li>Empty verdict → score-based normalization</li>
+                        <li>ML service failures → edge case handling</li>
+                        <li>Timeout handling with configurable limits</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Data Integrity</h3>
+                    <ul style="margin: 10px 0; padding-left: 20px;">
+                        <li>Deduplication by alert ID</li>
+                        <li>Idempotent ClickHouse operations</li>
+                        <li>Comprehensive audit logging</li>
+                        <li>Graceful degradation patterns</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Monitoring -->
+        <div class="monitoring">
+            <h2>📊 Pipeline Monitoring & Observability</h2>
+            <div class="monitoring-features">
+                <div class="monitoring-feature">
+                    <h3>🔍 Step Tracking</h3>
+                    <p>Detailed [PIPELINE] logs for each processing stage with performance metrics</p>
+                </div>
+                <div class="monitoring-feature">
+                    <h3>⚡ Performance Metrics</h3>
+                    <p>HTTP response times, ML service latencies, database operation duration</p>
+                </div>
+                <div class="monitoring-feature">
+                    <h3>🚨 Error Monitoring</h3>
+                    <p>Comprehensive error logging with stack traces and context preservation</p>
+                </div>
+                <div class="monitoring-feature">
+                    <h3>📈 Business Metrics</h3>
+                    <p>Risk score distributions, verdict accuracy, branch routing statistics</p>
+                </div>
+                <div class="monitoring-feature">
+                    <h3>🔄 Flow Analysis</h3>
+                    <p>Branch decision tracking, edge case identification, throughput monitoring</p>
+                </div>
+                <div class="monitoring-feature">
+                    <h3>💾 Data Quality</h3>
+                    <p>Field extraction completeness, OCSF compliance validation, data integrity checks</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Timeline -->
+        <div class="timeline">
+            <h2 style="text-align: center; margin-bottom: 30px; color: #2c3e50; font-size: 2.2em;">⏱️ Enhanced Processing Timeline</h2>
+            
+            <div class="timeline-item">
+                <h3>Steps 1-2: Data Ingestion & Normalization</h3>
+                <p><strong>Duration:</strong> 100-500ms</p>
+                <p>Raw storage, OCSF conversion, enhanced field extraction (30+ fields), and ClickHouse persistence with ReplacingMergeTree</p>
+            </div>
+            
+            <div class="timeline-item">
+                <h3>Step 3: Enhanced Triage Payload Building</h3>
+                <p><strong>Duration:</strong> 50-200ms</p>
+                <p>ClickHouse query with extracted fields fallback, OCSF reconstruction, scalar field population with v5 schema enhancements</p>
+            </div>
+            
+            <div class="timeline-item">
+                <h3>Step 4: ML Triage Analysis</h3>
+                <p><strong>Duration:</strong> 2-5 seconds (timeout: 5s)</p>
+                <p>ML service call with multipart/form-data, risk score analysis, verdict prediction, wide table persistence with deduplication</p>
+            </div>
+            
+            <div class="timeline-item">
+                <h3>Steps 5-6: Graph + Risk Analysis with Verdict Normalization</h3>
+                <p><strong>Duration:</strong> 10-50ms</p>
+                <p>Fire-and-forget graph creation, intelligent verdict normalization for empty responses, enhanced branching logic evaluation</p>
+            </div>
+            
+            <div class="timeline-item">
+                <h3>Branch A: Standard Flow (60% of alerts)</h3>
+                <p><strong>Duration:</strong> 1-3 seconds</p>
+                <p>Summary generation, ClickHouse updates, immediate completion - <strong>END</strong></p>
+            </div>
+            
+            <div class="timeline-item">
+                <h3>Branch B: Supervisor Flow (35% of alerts)</h3>
+                <p><strong>Duration:</strong> 10-35 seconds</p>
+                <p>Supervisor ML analysis (20s timeout), graph regeneration, Sub-Step 8.1 or 8.2 routing based on confidence</p>
+            </div>
+            
+            <div class="timeline-item">
+                <h3>Edge Case Fallback (5% of alerts)</h3>
+                <p><strong>Duration:</strong> 1-3 seconds</p>
+                <p>Edge case logging, Branch A behavior application, administrative alerts - <strong>END</strong></p>
+            </div>
+            
+            <div class="timeline-item">
+                <h3>⚠️ Deprecated Step 8 (Should be 0%)</h3>
+                <p><strong>Duration:</strong> Emergency fallback only</p>
+                <p><strong style="color: #e74c3c;">If executed, indicates critical branching logic failure requiring immediate investigation</strong></p>
+            </div>
+        </div>
+
+        <!-- Key Improvements -->
+        <div style="background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%); padding: 40px; border-radius: 20px; color: white; margin: 40px 0;">
+            <h2 style="text-align: center; margin-bottom: 30px; font-size: 2.2em; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);">🚀 Recent Pipeline Enhancements</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px;">
+                <div style="background: rgba(255, 255, 255, 0.1); padding: 20px; border-radius: 15px;">
+                    <h3 style="margin-bottom: 15px;">🎯 Smart Verdict Normalization</h3>
+                    <p style="opacity: 0.9;">Empty or invalid triage verdicts are automatically normalized using score-based heuristics, preventing deprecated Step 8 fallthrough.</p>
+                </div>
+                <div style="background: rgba(255, 255, 255, 0.1); padding: 20px; border-radius: 15px;">
+                    <h3 style="margin-bottom: 15px;">🔀 Enhanced Branching Logic</h3>
+                    <p style="opacity: 0.9;">Three-tier routing system with Branch A (standard), Branch B (supervisor), and Edge Case fallback ensures no alerts are lost.</p>
+                </div>
+                <div style="background: rgba(255, 255, 255, 0.1); padding: 20px; border-radius: 15px;">
+                    <h3 style="margin-bottom: 15px;">🛡️ Robust Error Handling</h3>
+                    <p style="opacity: 0.9;">Comprehensive fallback mechanisms with emergency persistence prevent data loss during unexpected conditions.</p>
+                </div>
+                <div style="background: rgba(255, 255, 255, 0.1); padding: 20px; border-radius: 15px;">
+                    <h3 style="margin-bottom: 15px;">📊 30+ Enhanced Fields</h3>
+                    <p style="opacity: 0.9;">OCSF v5 compliant field extraction with device, remediation, agent, and threat intelligence categories.</p>
+                </div>
+                <div style="background: rgba(255, 255, 255, 0.1); padding: 20px; border-radius: 15px;">
+                    <h3 style="margin-bottom: 15px;">⚡ ReplacingMergeTree</h3>
+                    <p style="opacity: 0.9;">Automatic deduplication in ClickHouse prevents duplicate alert processing and ensures data consistency.</p>
+                </div>
+                <div style="background: rgba(255, 255, 255, 0.1); padding: 20px; border-radius: 15px;">
+                    <h3 style="margin-bottom: 15px;">🔍 Debug Visibility</h3>
+                    <p style="opacity: 0.9;">Extensive logging and flow analysis capabilities enable rapid troubleshooting and performance monitoring.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div style="text-align: center; margin-top: 50px; padding: 30px; background: #f8f9fa; border-radius: 15px;">
+            <h2 style="color: #2c3e50; margin-bottom: 20px;">🎯 Pipeline Benefits</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-top: 25px;">
+                <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+                    <h3 style="color: #27ae60; margin-bottom: 10px;">🔍 Comprehensive Analysis</h3>
+                    <p>30+ field extraction with multiple ML service validation</p>
+                </div>
+                <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+                    <h3 style="color: #3498db; margin-bottom: 10px;">🛡️ Robust Processing</h3>
+                    <p>Advanced error handling with graceful degradation</p>
+                </div>
+                <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+                    <h3 style="color: #9b59b6; margin-bottom: 10px;">🎯 Intelligent Routing</h3>
+                    <p>Risk-based branching with supervisor oversight</p>
+                </div>
+                <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+                    <h3 style="color: #e74c3c; margin-bottom: 10px;">📊 Full Observability</h3>
+                    <p>Comprehensive logging and monitoring capabilities</p>
+                </div>
+            </div>
+            
+            <div style="margin-top: 30px; padding: 20px; background: linear-gradient(45deg, #2c3e50, #3498db); color: white; border-radius: 10px;">
+                <p style="font-size: 1.1em; margin-bottom: 10px;">
+                    <strong>🏗️ Architecture:</strong> TypeScript/Node.js • ClickHouse Database • OCSF v5 Schema
+                </p>
+                <p style="font-size: 1.1em;">
+                    <strong>🔗 Integration:</strong> RESTful APIs • Multipart Form Data • JSON Processing • SQL Analytics
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleStep(element) {
+            // Toggle active class
+            element.classList.toggle('active');
+            
+            // Update button text
+            const button = element.querySelector('.toggle-btn');
+            const isActive = element.classList.contains('active');
+            button.textContent = isActive ? 'Hide Details' : 'Show Details';
+            
+            // Smooth scroll to step if expanding
+            if (isActive) {
+                setTimeout(() => {
+                    element.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }, 300);
+            }
+        }
+
+        // Auto-expand first step on load
+        document.addEventListener('DOMContentLoaded', function() {
+            const firstStep = document.querySelector('.step');
+            if (firstStep) {
+                firstStep.classList.add('active');
+                const button = firstStep.querySelector('.toggle-btn');
+                if (button) button.textContent = 'Hide Details';
+            }
+        });
+
+        // Print functionality
+        function printDocument() {
+            // Expand all steps for printing
+            const steps = document.querySelectorAll('.step');
+            steps.forEach(step => {
+                step.classList.add('active');
+            });
+            
+            window.print();
+        }
+
+        // Add print button
+        const header = document.querySelector('.header');
+        const printBtn = document.createElement('button');
+        printBtn.innerHTML = '🖨️ Print/PDF';
+        printBtn.style.cssText = `
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid rgba(255,255,255,0.3);
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        `;
+        printBtn.onmouseover = () => {
+            printBtn.style.background = 'rgba(255,255,255,0.3)';
+            printBtn.style.transform = 'scale(1.05)';
+        };
+        printBtn.onmouseout = () => {
+            printBtn.style.background = 'rgba(255,255,255,0.2)';
+            printBtn.style.transform = 'scale(1)';
+        };
+        printBtn.onclick = printDocument;
+        header.appendChild(printBtn);
+    </script>
+</body>
+</html>

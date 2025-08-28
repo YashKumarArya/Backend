@@ -1,0 +1,15 @@
+import { Request, Response } from 'express';
+export declare function flatten(obj: any, out?: Record<string, any>, prefix?: string): Record<string, any>;
+export declare function fetchRowsByAlphaId(alphaId: string): Promise<any>;
+export declare function mapRowToOCSF(row: any): any;
+export declare function getOCSF(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+export declare function getOCSFFlat(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+export declare function getAlertsSourceList(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+export declare function getNoiseStats(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+export declare function getTopMitre(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+export declare function getConfusion(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+export declare function getTimeMetrics(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+export declare function getTotalAlerts(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+export declare function getDashboardResults(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+export declare function getResultsStream(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;
+export declare function getAlertsList(req: Request, res: Response): Promise<Response<any, Record<string, any>>>;

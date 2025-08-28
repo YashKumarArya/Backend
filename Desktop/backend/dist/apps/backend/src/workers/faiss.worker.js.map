@@ -1,0 +1,1 @@
+{"version":3,"file":"faiss.worker.js","sourceRoot":"","sources":["../../../../../src/workers/faiss.worker.ts"],"names":[],"mappings":";;AAAA,4CAKC;AALM,KAAK,UAAU,gBAAgB;IACpC,OAAO,CAAC,GAAG,CAAC,8BAA8B,CAAC,CAAC;IAC5C,WAAW,CAAC,GAAG,EAAE;QACf,QAAQ;IACV,CAAC,EAAE,KAAM,CAAC,CAAC;AACb,CAAC"}
